@@ -45,19 +45,22 @@ jobs:
           ac_add_options --enable-application=browser
           "@ | Out-File -Encoding ascii firefox-src/mozconfig
 
-      - name: Bootstrap MozillaBuild & Toolchains
+      - name: Install & Bootstrap MozillaBuild
         shell: pwsh
         run: |
-          cd firefox-src
-          python3 mach --no-interactive bootstrap --application-choice="Firefox for Desktop Artifact Mode"
+         choco install mozillabuild -y
+         $env:MOZILLABUILD = "C:\mozilla-build"
+         cd firefox-src
+         C:\mozilla-build\python3\python3.exe mach --no-interactive bootstrap --application-choice="Firefox for Desktop Artifact Mode"
 
       - name: Build & Package Windows ZIP + EXE Installer
         shell: pwsh
         run: |
-          cd firefox-src
-          python3 mach build
-          python3 mach package
-          python3 mach build installer
+         $env:MOZILLABUILD = "C:\mozilla-build"
+         cd firefox-src
+         C:\mozilla-build\python3\python3.exe mach build
+         C:\mozilla-build\python3\python3.exe mach package
+         C:\mozilla-build\python3\python3.exe mach build installer
 
       - name: Rename Portable Build to Enigma & Repack ZIP
         shell: pwsh
