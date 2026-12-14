@@ -28,7 +28,7 @@ Windows Settings → Personalization → Colors → Transparency effects must be
 
 <img width="725" height="78" alt="Screenshot_20261214_115153" src="https://github.com/user-attachments/assets/e912851a-36ab-4139-956e-e6ba7d749131" />
  
-- ## **These screenshots are on CachyOS with KDE Plasma**
+- **These screenshots are on CachyOS with KDE Plasma**
 
 ## Note:
 - In case you don't want transparent sidebar and top-bars you can toggle it off from Settings --> Appearance
