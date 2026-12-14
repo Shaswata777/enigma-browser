@@ -1,0 +1,84 @@
+name: Build Enigma Browser (Windows x64)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout Enigma Fork
+        uses: actions/checkout@v4
+        with:
+          path: enigma-fork
+
+      - name: Shallow Clone Mozilla Firefox Source
+        shell: pwsh
+        run: |
+          git clone --depth=1 https://github.com firefox-src
+
+      - name: Apply Enigma Branding & Patch
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse -Force enigma-fork/branding firefox-src/browser/branding/enigma
+          cd firefox-src
+          git apply --whitespace=nowarn ../enigma-fork/patches/enigma.patch
+
+      - name: Configure Windows Artifact Build (mozconfig)
+        shell: pwsh
+        run: |
+          @"
+          ac_add_options --enable-artifact-builds
+          ac_add_options --with-branding=browser/branding/enigma
+          ac_add_options --enable-application=browser
+          "@ | Out-File -Encoding ascii firefox-src/mozconfig
+
+      - name: Bootstrap MozillaBuild & Toolchains
+        shell: pwsh
+        run: |
+          cd firefox-src
+          python3 mach --no-interactive bootstrap --application-choice="Firefox for Desktop Artifact Mode"
+
+      - name: Build & Package Windows ZIP + EXE Installer
+        shell: pwsh
+        run: |
+          cd firefox-src
+          python3 mach build
+          python3 mach package
+          python3 mach build installer
+
+      - name: Rename Portable Build to Enigma & Repack ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-enigma
+          $zipFile = Get-ChildItem firefox-src/obj-*/dist/firefox-*.win64.zip | Select-Object -First 1
+          Expand-Archive -Path $zipFile.FullName -DestinationPath dist-enigma/temp
+          Rename-Item -Path dist-enigma/temp/firefox -NewName "Enigma"
+          Rename-Item -Path dist-enigma/temp/Enigma/firefox.exe -NewName "Enigma.exe"
+          (Get-Content dist-enigma/temp/Enigma/application.ini) -replace "^Name=Firefox", "Name=Enigma" | Set-Content dist-enigma/temp/Enigma/application.ini
+          Compress-Archive -Path dist-enigma/temp/Enigma -DestinationPath dist-enigma/Enigma-Browser-Windows-x64-Portable.zip
+
+          $exeFile = Get-ChildItem firefox-src/obj-*/dist/install/sea/firefox-*.installer.exe | Select-Object -First 1
+          if ($exeFile) {
+            Copy-Item -Path $exeFile.FullName -Destination dist-enigma/Enigma-Browser-Windows-x64-Setup.exe
+          }
+
+      - name: Upload Windows Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Enigma-Browser-Windows-x64
+          path: dist-enigma/Enigma-Browser-Windows-x64-*
+
+      - name: Attach to GitHub Release (on version tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-enigma/Enigma-Browser-Windows-x64-*
