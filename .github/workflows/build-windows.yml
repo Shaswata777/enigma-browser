@@ -16,9 +16,11 @@ jobs:
 
     steps:
       - name: Checkout Enigma Fork
-        uses: actions/checkout@v4
-        with:
-          path: enigma-fork
+        shell: pwsh
+        run: |
+          $repo = "https://github.com/" + "Shaswata777/enigma-browser.git"
+          git clone --depth=1 $repo enigma-fork
+
 
       - name: Shallow Clone Mozilla Firefox Source
         shell: pwsh
