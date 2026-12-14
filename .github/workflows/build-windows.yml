@@ -30,12 +30,11 @@ jobs:
            git clone -c core.longpaths=true --depth=1 $ff firefox-src
 
 
-      - name: Apply Enigma Branding & Patch
+      - name: Apply Enigma Branding & Overrides
         shell: pwsh
         run: |
           Copy-Item -Recurse -Force enigma-fork/branding firefox-src/browser/branding/enigma
-          cd firefox-src
-          git apply --whitespace=nowarn ../enigma-fork/patches/enigma.patch
+          Copy-Item -Recurse -Force enigma-fork/overrides/* firefox-src/
 
       - name: Configure Windows Artifact Build (mozconfig)
         shell: pwsh
