@@ -23,7 +23,7 @@ jobs:
       - name: Shallow Clone Mozilla Firefox Source
         shell: pwsh
         run: |
-          git clone --depth=1 https://github.com firefox-src
+          git clone --depth=1 https://github.com/mozilla-firefox/firefox.git firefox-src
 
       - name: Apply Enigma Branding & Patch
         shell: pwsh
