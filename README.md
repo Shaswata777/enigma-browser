@@ -32,4 +32,5 @@ Windows Settings → Personalization → Colors → Transparency effects must be
 
 ## Note:
 - In case you don't want transparent sidebar and top-bars you can toggle it off from Settings --> Appearance
+
   <img width="614" height="94" alt="Screenshot_20261214_173054" src="https://github.com/user-attachments/assets/c1d02f14-ceed-48ec-a077-4a9bc6d39d95" />
