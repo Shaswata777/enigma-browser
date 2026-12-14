@@ -1,0 +1,448 @@
+diff --git a/browser/app/profile/firefox.js b/browser/app/profile/firefox.js
+index f0d0ffd43d92..b8219ee4d964 100644
+--- a/browser/app/profile/firefox.js
++++ b/browser/app/profile/firefox.js
+@@ -2313,7 +2313,7 @@ pref("browser.aboutwelcome.experimentsGate.minDisplayMs", 3000);
+ pref("browser.aboutwelcome.experimentsGate.maxDisplayMs", 8000);
+ 
+ // Global Nova redesign enabled pref
+-pref("browser.nova.enabled", true, locked);
++pref("browser.nova.enabled", false, locked);
+ 
+ // Disable singleProfile messaging mitigation (Bug 1963213) for multiProfile feature users
+ pref("messaging-system.profile.singleProfileMessaging.disable", true);
+@@ -4057,3 +4057,67 @@ pref("distribution.mozillaonline.ignore", true);
+ #ifdef XP_MACOSX
+   pref("browser.macAppMenu.setAsDefaultShown", false);
+ #endif
++
++// Enable translucent window surfaces & CSS backdrop-filter
++pref("browser.tabs.allow_transparent_browser", true);
++pref("widget.gtk.rounded-bottom-corners.enabled", true);
++pref("layout.css.backdrop-filter.enabled", true);
++
++
++pref("browser.tabs.inTitlebar", 1);
++pref("widget.wayland.opaque-region.enabled", false);
++
++
++pref("browser.urlbar.trimURLs", true);
++pref("browser.urlbar.trimHttps", true);
++
++
++// === ENIGMA PRIVACY & TELEMETRY REMOVAL ===
++
++// 1. Disable Mozilla Telemetry, Crash Reports & Studies
++pref("toolkit.telemetry.enabled", false);
++pref("toolkit.telemetry.unified", false);
++pref("toolkit.telemetry.archive.enabled", false);
++pref("toolkit.telemetry.newProfilePing.enabled", false);
++pref("toolkit.telemetry.shutdownPingSender.enabled", false);
++pref("toolkit.telemetry.updatePing.enabled", false);
++pref("toolkit.telemetry.bhrPing.enabled", false);
++pref("toolkit.telemetry.firstShutdownPing.enabled", false);
++pref("datareporting.healthreport.uploadEnabled", false);
++pref("datareporting.policy.dataSubmissionEnabled", false);
++pref("app.shield.optoutstudies.enabled", false);
++pref("app.normandy.enabled", false);
++pref("browser.crashReports.unsubmittedCheck.autoSubmit2", false);
++pref("browser.ping-centre.telemetry", false);
++
++// 2. Enable Strict Enhanced Tracking Protection & Global Privacy Control (GPC)
++pref("browser.contentblocking.category", "strict");
++pref("privacy.globalprivacycontrol.enabled", true);
++pref("privacy.trackingprotection.enabled", true);
++pref("privacy.trackingprotection.socialtracking.enabled", true);
++pref("privacy.trackingprotection.cryptomining.enabled", true);
++pref("privacy.trackingprotection.fingerprinting.enabled", true);
++
++// 3. Enforce HTTPS-Only Mode across all windows
++pref("dom.security.https_only_mode", true);
++
++// === ENIGMA CLEAN NEW TAB & VERTICAL SIDEBAR DEFAULTS ===
++// Disable New Tab sponsored content, Pocket stories, highlights & widgets
++pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
++pref("browser.newtabpage.activity-stream.feeds.system.topstories", false);
++pref("browser.newtabpage.activity-stream.feeds.section.highlights", false);
++pref("browser.newtabpage.activity-stream.showSponsored", false);
++pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
++pref("browser.newtabpage.activity-stream.showWeather", false);
++pref("browser.newtabpage.activity-stream.system.showWeather", false);
++pref("browser.newtabpage.activity-stream.newtabWallpapers.enabled", true);
++pref("browser.newtabpage.activity-stream.newtabWallpapers.v2.enabled", true);
++pref("browser.newtabpage.activity-stream.default.sites", "");
++
++// Enable Enigma frosted glass transparency by default
++pref("enigma.transparency.enabled", true);
++
++// === ENIGMA WINDOWS 11 MICA / FROSTED GLASS ===
++pref("widget.windows.mica", true);
++pref("widget.windows.mica.popups", 2);
++pref("browser.tabs.allow_transparent_browser", true);
+diff --git a/browser/components/preferences/config/appearance.mjs b/browser/components/preferences/config/appearance.mjs
+index f19044ab6fd4..d0a2ed5f68bb 100644
+--- a/browser/components/preferences/config/appearance.mjs
++++ b/browser/components/preferences/config/appearance.mjs
+@@ -258,6 +258,21 @@ Preferences.addSetting({
+   },
+ });
+ 
++
++
++Preferences.add({
++  id: "enigma.transparency.enabled",
++  type: "bool",
++});
++
++Preferences.addSetting({
++  id: "enigmaTransparency",
++  pref: "enigma.transparency.enabled",
++});
++
++
++
++
+ SettingGroupManager.registerGroups({
+   appearance: {
+     l10nId: "appearance-group2",
+@@ -308,6 +323,15 @@ SettingGroupManager.registerGroups({
+           },
+         ],
+       },
++      {
++        id: "enigmaTransparency",
++        control: "moz-checkbox",
++        controlAttrs: {
++          label: "Enable frosted glass transparency",
++          description: "Requires a compositor with behind-window blur (e.g., KDE Better Blur DX, Hyprland, or GNOME Blur my Shell)",
++        },
++      },
++
+     ],
+   },
+   windowDensity: {
+diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
+index 57212bdb32af..4bff4560bb8e 100644
+--- a/browser/components/preferences/main.js
++++ b/browser/components/preferences/main.js
+@@ -76,6 +76,7 @@ function canShowAiFeature(featureSetting, defaultSetting) {
+ Preferences.addAll([
+   // Startup
+   { id: "browser.privatebrowsing.autostart", type: "bool" },
++  { id: "enigma.transparency.enabled", type: "bool" },
+ ]);
+ 
+ Preferences.addSetting({
+diff --git a/browser/components/urlbar/content/UrlbarInputBase.mjs b/browser/components/urlbar/content/UrlbarInputBase.mjs
+index 131e3b92aedd..73079e2d57d3 100644
+--- a/browser/components/urlbar/content/UrlbarInputBase.mjs
++++ b/browser/components/urlbar/content/UrlbarInputBase.mjs
+@@ -4134,6 +4134,16 @@ ${
+     let trimmedValue = UrlbarPrefs.get("trimURLs")
+       ? lazy.BrowserUIUtils.trimURL(val)
+       : val;
++
++    if (UrlbarPrefs.get("trimURLs")) {
++      try {
++        let parsed = new URL(val.includes("://") ? val : "https://" + val);
++        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
++          trimmedValue = parsed.hostname.replace(/^www\./, "");
++        }
++      } catch (e) {}
++    }
++
+     // Only trim value if the directionality doesn't change to RTL and we're not
+     // showing a strikeout https protocol.
+     return UrlbarContentUtils.isTextDirectionRTL(trimmedValue, window) ||
+@@ -4142,6 +4152,7 @@ ${
+       : trimmedValue;
+   }
+ 
++
+   /**
+    * If appropriate, this prefixes a search string with 'www.' and suffixes it
+    * with Services.locale.urlFixupSuffix prior to navigating.
+diff --git a/browser/installer/package-manifest.in b/browser/installer/package-manifest.in
+index a21198b7d803..95205616a77a 100644
+--- a/browser/installer/package-manifest.in
++++ b/browser/installer/package-manifest.in
+@@ -471,3 +471,6 @@ bin/libfreebl_64int_3.so
+ #if defined(BUILT_BY_MOZILLA)
+ @RESPATH@/distribution/*
+ #endif
++
++; Enigma bundled policies and extensions
++@BINPATH@/distribution/*
+diff --git a/browser/themes/linux/browser.css b/browser/themes/linux/browser.css
+index 89c5baa95762..12e0329602ac 100644
+--- a/browser/themes/linux/browser.css
++++ b/browser/themes/linux/browser.css
+@@ -331,3 +331,6 @@
+ .titlebar-return-to-opener {
+   --titlebar-button-position: env(-moz-gtk-csd-minimize-button-position);
+ }
++
++
++
+diff --git a/browser/themes/shared/browser-shared.css b/browser/themes/shared/browser-shared.css
+index 6aac596d430e..54f5b69c5ac0 100644
+--- a/browser/themes/shared/browser-shared.css
++++ b/browser/themes/shared/browser-shared.css
+@@ -1833,3 +1833,219 @@ popupnotificationcontent {
+ #bookmarksToolbarFolderMenu {
+   --menuitem-icon: url("chrome://browser/skin/places/bookmarksToolbar.svg");
+ }
++
++
++
++
++
++
++
++/*======CUSTOM=====*/
++
++/* 1. Strip ALL inner toolbar & sidebar backgrounds so they don't stack */
++#browser,
++#tabbrowser-tabbox,
++#navigator-toolbox,
++#nav-bar,
++#PersonalToolbar,
++#sidebar-main,
++#sidebar-box,
++#vertical-tabs,
++#tabbrowser-tabs {
++  background-color: transparent !important;
++  background-image: none !important;
++  border: none !important;
++  box-shadow: none !important;
++  -moz-default-appearance: none !important;
++}
++
++
++/* 2. Apply ONE uniform frosted tint (controlled by Settings -> Appearance) */
++@media (-moz-pref("enigma.transparency.enabled")) {
++  :root,
++  #main-window,
++  body {
++    background-color: rgba(18, 18, 26, 0.52) !important;
++    background-image: none !important;
++    -moz-default-appearance: none !important;
++  }
++
++  #navigator-toolbox,
++  #TabsToolbar,
++  #nav-bar,
++  #PersonalToolbar,
++  #sidebar-main,
++  #sidebar-box {
++    background-color: transparent !important;
++    background-image: none !important;
++  }
++}
++
++@media not (-moz-pref("enigma.transparency.enabled")) {
++  :root,
++  #main-window,
++  body,
++  #navigator-toolbox,
++  #TabsToolbar,
++  #nav-bar,
++  #PersonalToolbar,
++  #sidebar-main,
++  #sidebar-box {
++    background-color: #12121a !important;
++    background-image: none !important;
++    -moz-default-appearance: none !important;
++  }
++}
++
++
++#urlbar-container {
++  margin-inline: auto !important;
++  max-width: 680px !important;
++  width: 100% !important;
++}
++
++/* Keep the text inside the URL bar centered when not typing (optional) */
++#urlbar:not([focused="true"]) #urlbar-input {
++  text-align: center !important;
++}
++
++
++/* Hide tracking shield, site info/sliders, and permissions icons inside the URL bar */
++#tracking-protection-icon-container,
++#identity-box,
++#permissions-granted-icon {
++  display: none !important;
++}
++
++
++/* Hide the vertical separator line on the left of the tab strip */
++#TabsToolbar-customization-target::before,
++#tabbrowser-tabs::before,
++#vertical-tabs-splitter,
++#sidebar-button-box,
++.titlebar-spacer[type="pre-tabs"] {
++  display: none !important;
++  border: none !important;
++}
++
++/* Remove any left border on the tab strip itself */
++#tabbrowser-tabs {
++  border-inline-start: none !important;
++}
++
++
++
++/* Keep tabs visible and sized normally */
++#tabbrowser-tabs {
++  flex: 1 1 auto !important;
++}
++
++/* Reorder items inside the tab bar so + comes right after the tabs */
++#tabbrowser-arrowscrollbox {
++  order: 1 !important;
++}
++
++
++/* === ZEN / ARC STYLE FLOATING WEBPAGE VIEWPORT === */
++
++/* Add frosted glass padding around the webpage container (right, bottom, and slight top gap) */
++#tabbrowser-tabbox {
++  padding: 0 8px 8px 4px !important;
++  background-color: transparent !important;
++}
++
++/* Round and clip the webpage viewport corners */
++#tabbrowser-tabpanels,
++.browserSidebarContainer,
++.browserContainer,
++.browserStack,
++browser[type="content"] {
++  border-radius: 12px !important;
++  overflow: clip !important;
++}
++
++/* Add a subtle glass highlight border and soft drop shadow around the floating page */
++#tabbrowser-tabpanels {
++  border: 1px solid rgba(255, 255, 255, 0.14) !important;
++  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
++  background-color: transparent !important;
++}
++
++/* Automatically remove padding and rounding in full-screen video (F11 / YouTube fullscreen) */
++#main-window[inFullscreen="true"] #tabbrowser-tabbox {
++  padding: 0 !important;
++}
++
++#main-window[inFullscreen="true"] #tabbrowser-tabpanels,
++#main-window[inFullscreen="true"] .browserSidebarContainer,
++#main-window[inFullscreen="true"] .browserContainer,
++#main-window[inFullscreen="true"] .browserStack,
++#main-window[inFullscreen="true"] browser[type="content"] {
++  border-radius: 0 !important;
++  border: none !important;
++  box-shadow: none !important;
++}
++
++
++/* === CLEAN COLLAPSED VERTICAL SIDEBAR === */
++
++/* 1. Make collapsed vertical tab cards cleaner and centered */
++#vertical-tabs .tabbrowser-tab:not([expanded]) .tab-background {
++  border-radius: 10px !important;
++  margin-inline: auto !important;
++}
++
++/* Slightly enlarge the favicon inside collapsed vertical tabs so it fills the card nicely */
++#vertical-tabs .tabbrowser-tab:not([expanded]) .tab-icon-image {
++  width: 20px !important;
++  height: 20px !important;
++}
++
++#vertical-tabs-splitter,
++#sidebar-splitter,
++splitter.sidebar-splitter {
++  appearance: none !important;
++  -moz-default-appearance: none !important;
++  background-color: transparent !important;
++  background-image: none !important;
++  border: none !important;
++  box-shadow: none !important;
++  width: 4px !important;
++}
++
++#vertical-tabs .tabbrowser-tab *,
++#vertical-tabs .tabbrowser-tab *::before,
++#vertical-tabs .tabbrowser-tab *::after {
++  border-inline-start: none !important;
++  border-inline-end: none !important;
++  outline: none !important;
++}
++
++
++/* Center the icon ONLY when vertical tabs are active AND collapsed */
++#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-content {
++  padding-inline: 0 !important;
++  justify-content: center !important;
++}
++
++#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-icon-stack,
++#tabbrowser-tabs[orient="vertical"]:not([expanded]) .tab-icon-image {
++  margin-inline: 0 !important;
++}
++
++/* Hide the standalone + button outside the tab strip in horizontal mode */
++#TabsToolbar:has(#tabbrowser-tabs[orient="horizontal"]) #new-tab-button {
++  display: none !important;
++}
++
++/* Show the inline + button inside #tabbrowser-tabs right next to the last tab */
++#tabbrowser-tabs[orient="horizontal"] #tabs-newtab-button {
++  display: flex !important;
++  visibility: visible !important;
++  order: 2 !important;
++  margin-inline-start: 4px !important;
++}
++
++#tabbrowser-tabs[orient="horizontal"] #tabbrowser-arrowscrollbox {
++  order: 1 !important;
++}
+diff --git a/browser/themes/shared/tabbrowser/tabs.css b/browser/themes/shared/tabbrowser/tabs.css
+index 341a2d8d7fdb..1784ace4fb5f 100644
+--- a/browser/themes/shared/tabbrowser/tabs.css
++++ b/browser/themes/shared/tabbrowser/tabs.css
+@@ -3687,3 +3687,33 @@ toolbar:not(#TabsToolbar) #firefox-view-button {
+   white-space: nowrap;
+   width: 100%;
+ }
++
++:root {
++  --tab-border-radius: 10px !important;
++}
++
++.tab-background {
++  border-radius: var(--tab-border-radius) !important;
++}
++
++/* Frosted active & hovered vertical tabs */
++.tabbrowser-tab[selected="true"] .tab-background {
++  background-color: rgba(255, 255, 255, 0.14) !important;
++  backdrop-filter: blur(12px) !important;
++  border: 1px solid rgba(255, 255, 255, 0.18) !important;
++  border-radius: 12px !important;
++  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
++}
++
++.tabbrowser-tab:hover:not([selected="true"]) .tab-background {
++  background-color: rgba(255, 255, 255, 0.08) !important;
++  border-radius: 12px !important;
++}
++
++/* Frosted URL bar */
++#urlbar-background {
++  background-color: rgba(255, 255, 255, 0.09) !important;
++  backdrop-filter: blur(16px) !important;
++  border: 1px solid rgba(255, 255, 255, 0.14) !important;
++  border-radius: 999px !important;
++}

@@ -1,0 +1,4 @@
+MOZ_APP_NAME=firefox
+MOZ_APP_BASENAME=Enigma
+MOZ_APP_DISPLAYNAME=Enigma
+MOZ_DISTRIBUTION_ID=org.enigma.browser

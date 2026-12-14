@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="226.21535"
+   height="59.790985"
+   viewBox="0 0 65.73615000000001 15.819699"
+   version="1.1"
+   id="svg1"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1">
+    <linearGradient
+       id="swatch6">
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1;"
+         offset="0"
+         id="stop6" />
+    </linearGradient>
+    <rect
+       x="32.769207"
+       y="99.702057"
+       width="402.99155"
+       height="189.64308"
+       id="rect1" />
+    <linearGradient
+       xlink:href="#swatch6"
+       id="linearGradient7"
+       gradientUnits="userSpaceOnUse"
+       x1="34.798023"
+       y1="101.16683"
+       x2="160.53708"
+       y2="101.16683" />
+  </defs>
+  <g
+     id="layer1"
+     transform="translate(-39.134247,-54.87279)">
+    <text
+       xml:space="preserve"
+       transform="matrix(0.44503691,0,0,0.48427476,24.342931,13.746562)"
+       id="text1"
+       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:37.3333px;line-height:0;font-family:'Noto Serif Todhri';-inkscape-font-specification:'Noto Serif Todhri Bold';writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect1);display:inline;fill:#ffffff;fill-opacity:1"><tspan
+         x="32.769531"
+         y="110.59005"
+         id="tspan4"><tspan
+           style="font-family:Doto;-inkscape-font-specification:'Doto Bold'"
+           id="tspan3">Enigma</tspan></tspan></text>
+  </g>
+</svg>

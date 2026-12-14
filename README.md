@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36320223/README.md)
 # Enigma Browser
 
 A minimalist, privacy-focused Gecko browser featuring a frosted-glass UI, floating rounded viewport, zero telemetry, and uBlock Origin pre-installed.
