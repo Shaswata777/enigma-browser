@@ -60,8 +60,8 @@ jobs:
          cd firefox-src
          C:\mozilla-build\python3\python3.exe mach build
          C:\mozilla-build\python3\python3.exe mach package
-         C:\mozilla-build\python3\python3.exe mach build installer
 
+         
       - name: Rename Portable Build to Enigma & Repack ZIP
         shell: pwsh
         run: |
@@ -73,10 +73,11 @@ jobs:
           (Get-Content dist-enigma/temp/Enigma/application.ini) -replace "^Name=Firefox", "Name=Enigma" | Set-Content dist-enigma/temp/Enigma/application.ini
           Compress-Archive -Path dist-enigma/temp/Enigma -DestinationPath dist-enigma/Enigma-Browser-Windows-x64-Portable.zip
 
-          $exeFile = Get-ChildItem firefox-src/obj-*/dist/install/sea/firefox-*.installer.exe | Select-Object -First 1
-          if ($exeFile) {
-            Copy-Item -Path $exeFile.FullName -Destination dist-enigma/Enigma-Browser-Windows-x64-Setup.exe
-          }
+          $exeFile = Get-ChildItem firefox-src/obj-*/dist/firefox-*.installer.exe | Select-Object -First 1
+           if ($exeFile) {
+             Copy-Item -Path $exeFile.FullName -Destination dist-enigma/Enigma-Browser-Windows-x64-Setup.exe
+            }
+
 
       - name: Upload Windows Build Artifacts
         uses: actions/upload-artifact@v4
