@@ -4126,3 +4126,8 @@ pref("widget.windows.mica", true);
 pref("widget.windows.mica.popups", 2);
 pref("widget.windows.mica.toplevel-backdrop", 2);
 pref("browser.tabs.allow_transparent_browser", true);
+
+pref("browser.newtabpage.activity-stream.showRecentSaves", false);
+pref("browser.newtabpage.activity-stream.improvesearch.topSiteSearchShortcuts", false);
+pref("browser.newtabpage.activity-stream.improvesearch.topSiteSearchShortcuts.searchEngines", "");
+
