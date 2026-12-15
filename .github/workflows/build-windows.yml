@@ -112,11 +112,11 @@ jobs:
           @"
           !include "MUI2.nsh"
           Name "Enigma Browser"
-          OutFile "dist-enigma\Enigma-Browser-Windows-x64-Setup.exe"
+          OutFile "Enigma-Browser-Windows-x64-Setup.exe"
           InstallDir "`$LOCALAPPDATA\Enigma"
           RequestExecutionLevel user
-          !define MUI_ICON "dist-enigma\enigma.ico"
-          !define MUI_UNICON "dist-enigma\enigma.ico"
+          !define MUI_ICON "enigma.ico"
+          !define MUI_UNICON "enigma.ico"
           !insertmacro MUI_PAGE_DIRECTORY
           !insertmacro MUI_PAGE_INSTFILES
           !insertmacro MUI_UNPAGE_CONFIRM
@@ -125,7 +125,7 @@ jobs:
 
           Section "Install"
             SetOutPath "`$INSTDIR"
-            File /r "dist-enigma\temp\Enigma\*.*"
+            File /r "temp\Enigma\*.*"
             CreateShortcut "`$DESKTOP\Enigma Browser.lnk" "`$INSTDIR\Enigma.exe" "" "`$INSTDIR\Enigma.exe" 0
             CreateDirectory "`$SMPROGRAMS\Enigma Browser"
             CreateShortcut "`$SMPROGRAMS\Enigma Browser\Enigma Browser.lnk" "`$INSTDIR\Enigma.exe" "" "`$INSTDIR\Enigma.exe" 0
