@@ -107,11 +107,45 @@ jobs:
 
           Compress-Archive -Path dist-enigma/temp/Enigma -DestinationPath dist-enigma/Enigma-Browser-Windows-x64-Portable.zip
 
-          $exeFile = $exeFile = Get-ChildItem firefox-src/obj-*/dist/ -Recurse -Filter "*.exe" | Where-Object { $_.Length -gt 20MB -and $_.Name -like "*installer*" } | Sort-Object Length -Descending | Select-Object -First 1
-          if ($exeFile) {
-            Copy-Item -Path $exeFile.FullName -Destination dist-enigma/Enigma-Browser-Windows-x64-Setup.exe
-            ./rcedit.exe dist-enigma/Enigma-Browser-Windows-x64-Setup.exe --set-icon enigma-fork/branding/firefox.ico
-          }
+          # Build full ~95 MB offline Windows installer using NSIS (pre-installed on GitHub runners)
+          Copy-Item -Force enigma-fork/branding/firefox.ico dist-enigma/enigma.ico
+          @"
+          !include "MUI2.nsh"
+          Name "Enigma Browser"
+          OutFile "dist-enigma\Enigma-Browser-Windows-x64-Setup.exe"
+          InstallDir "`$LOCALAPPDATA\Enigma"
+          RequestExecutionLevel user
+          !define MUI_ICON "dist-enigma\enigma.ico"
+          !define MUI_UNICON "dist-enigma\enigma.ico"
+          !insertmacro MUI_PAGE_DIRECTORY
+          !insertmacro MUI_PAGE_INSTFILES
+          !insertmacro MUI_UNPAGE_CONFIRM
+          !insertmacro MUI_UNPAGE_INSTFILES
+          !insertmacro MUI_LANGUAGE "English"
+
+          Section "Install"
+            SetOutPath "`$INSTDIR"
+            File /r "dist-enigma\temp\Enigma\*.*"
+            CreateShortcut "`$DESKTOP\Enigma Browser.lnk" "`$INSTDIR\Enigma.exe" "" "`$INSTDIR\Enigma.exe" 0
+            CreateDirectory "`$SMPROGRAMS\Enigma Browser"
+            CreateShortcut "`$SMPROGRAMS\Enigma Browser\Enigma Browser.lnk" "`$INSTDIR\Enigma.exe" "" "`$INSTDIR\Enigma.exe" 0
+            CreateShortcut "`$SMPROGRAMS\Enigma Browser\Uninstall Enigma Browser.lnk" "`$INSTDIR\Uninstall.exe"
+            WriteUninstaller "`$INSTDIR\Uninstall.exe"
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EnigmaBrowser" "DisplayName" "Enigma Browser"
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EnigmaBrowser" "UninstallString" "`"`$INSTDIR\Uninstall.exe`""
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EnigmaBrowser" "DisplayIcon" "`$INSTDIR\Enigma.exe"
+          SectionEnd
+
+          Section "Uninstall"
+            Delete "`$DESKTOP\Enigma Browser.lnk"
+            RMDir /r "`$SMPROGRAMS\Enigma Browser"
+            RMDir /r "`$INSTDIR"
+            DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EnigmaBrowser"
+          SectionEnd
+          "@ | Out-File -Encoding ascii dist-enigma/installer.nsi
+
+          & "C:\Program Files (x86)\NSIS\makensis.exe" dist-enigma/installer.nsi
+
 
 
       - name: Upload Windows Build Artifacts
