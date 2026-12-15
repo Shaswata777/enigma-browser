@@ -107,7 +107,7 @@ jobs:
 
           Compress-Archive -Path dist-enigma/temp/Enigma -DestinationPath dist-enigma/Enigma-Browser-Windows-x64-Portable.zip
 
-          $exeFile = $exeFile = Get-ChildItem firefox-src/obj-*/dist/ -Recurse -Filter "firefox-*.installer.exe" | Where-Object { $_.Name -notlike "*stub*" } | Select-Object -First 1
+          $exeFile = $exeFile = Get-ChildItem firefox-src/obj-*/dist/ -Recurse -Filter "*.exe" | Where-Object { $_.Length -gt 20MB -and $_.Name -like "*installer*" } | Sort-Object Length -Descending | Select-Object -First 1
           if ($exeFile) {
             Copy-Item -Path $exeFile.FullName -Destination dist-enigma/Enigma-Browser-Windows-x64-Setup.exe
             ./rcedit.exe dist-enigma/Enigma-Browser-Windows-x64-Setup.exe --set-icon enigma-fork/branding/firefox.ico
