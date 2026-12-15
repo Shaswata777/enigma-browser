@@ -1862,12 +1862,27 @@ popupnotificationcontent {
 
 /* 2. Apply ONE uniform frosted tint (controlled by Settings -> Appearance) */
 @media (-moz-pref("enigma.transparency.enabled")) {
-  :root,
-  #main-window,
-  body {
-    background-color: rgba(18, 18, 26, 0.52) !important;
-    background-image: none !important;
-    -moz-default-appearance: none !important;
+  @media not (-moz-platform: windows) {
+    :root,
+    #main-window,
+    body {
+      background-color: rgba(18, 18, 26, 0.52) !important;
+      background-image: none !important;
+      -moz-default-appearance: none !important;
+    }
+  }
+
+  @media (-moz-platform: windows) {
+    :root,
+    #main-window,
+    body,
+    #browser,
+    #tabbrowser-tabbox,
+    #appcontent {
+      background-color: rgba(18, 18, 26, 0.45) !important;
+      background-image: none !important;
+      -moz-default-appearance: none !important;
+    }
   }
 
   #navigator-toolbox,
@@ -1879,6 +1894,24 @@ popupnotificationcontent {
     background-color: transparent !important;
     background-image: none !important;
   }
+}
+
+/* Crisp glass border around floating webpage card & sleek pill URL bar */
+#tabbrowser-tabpanels {
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+#urlbar-background {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 10px !important;
+}
+
+#urlbar[focused="true"] > #urlbar-background {
+  background-color: rgba(18, 18, 26, 0.88) !important;
+  border-color: rgba(168, 130, 255, 0.5) !important;
+  box-shadow: 0 0 0 2px rgba(168, 130, 255, 0.18) !important;
 }
 
 @media not (-moz-pref("enigma.transparency.enabled")) {
