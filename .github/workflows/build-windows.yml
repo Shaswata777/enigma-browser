@@ -53,16 +53,45 @@ jobs:
          cd firefox-src
          C:\mozilla-build\python3\python3.exe mach --no-interactive bootstrap --application-choice="Firefox for Desktop Artifact Mode"
 
-      - name: Build & Package Windows ZIP + EXE Installer
+      - name: Build, Inject Icons & uBlock, and Package Windows ZIP + EXE
         shell: pwsh
         run: |
-         $env:MOZILLABUILD = "C:\mozilla-build"
-         cd firefox-src
-         C:\mozilla-build\python3\python3.exe mach build
-         C:\mozilla-build\python3\python3.exe mach package
+          $env:MOZILLABUILD = "C:\mozilla-build"
+          cd firefox-src
+          C:\mozilla-build\python3\python3.exe mach build
+
+          $binDir = (Get-ChildItem obj-*/dist/bin -Directory | Select-Object -First 1).FullName
+
+          # 1. Inject runtime taskbar & titlebar icons
+          New-Item -ItemType Directory -Force -Path "$binDir\browser\chrome\icons\default"
+          Copy-Item -Force ..\enigma-fork\branding\firefox.ico "$binDir\browser\chrome\icons\default\default.ico"
+          Copy-Item -Force ..\enigma-fork\branding\default*.png "$binDir\browser\chrome\icons\default\"
+
+          # 2. Inject Windows policies.json for uBlock Origin
+          New-Item -ItemType Directory -Force -Path "$binDir\distribution"
+          $amoUrl = "https://mozilla.org/" + "firefox/downloads/latest/ublock-origin/latest.xpi"
+          @"
+          {
+            "policies": {
+              "DisableTelemetry": true,
+              "DisableFirefoxStudies": true,
+              "DisablePocket": true,
+              "ExtensionSettings": {
+                "uBlock0@raymondhill.net": {
+                  "installation_mode": "force_installed",
+                  "install_url": "$amoUrl"
+                }
+              }
+            }
+          }
+          "@ | Out-File -Encoding ascii "$binDir\distribution\policies.json"
+
+          # 3. Package both ZIP and Setup.exe
+          C:\mozilla-build\python3\python3.exe mach package
+
 
          
-      - name: Rename Portable Build to Enigma & Repack ZIP
+      - name: Rename Portable Build to Enigma & Stamp EXE Icons
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist-enigma
@@ -71,12 +100,18 @@ jobs:
           Rename-Item -Path dist-enigma/temp/firefox -NewName "Enigma"
           Rename-Item -Path dist-enigma/temp/Enigma/firefox.exe -NewName "Enigma.exe"
           (Get-Content dist-enigma/temp/Enigma/application.ini) -replace "^Name=Firefox", "Name=Enigma" | Set-Content dist-enigma/temp/Enigma/application.ini
+
+          $rcUrl = "https://github.com/" + "electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe"
+          Invoke-WebRequest -Uri $rcUrl -OutFile rcedit.exe
+          ./rcedit.exe dist-enigma/temp/Enigma/Enigma.exe --set-icon enigma-fork/branding/firefox.ico
+
           Compress-Archive -Path dist-enigma/temp/Enigma -DestinationPath dist-enigma/Enigma-Browser-Windows-x64-Portable.zip
 
           $exeFile = Get-ChildItem firefox-src/obj-*/dist/firefox-*.installer.exe | Select-Object -First 1
-           if ($exeFile) {
-             Copy-Item -Path $exeFile.FullName -Destination dist-enigma/Enigma-Browser-Windows-x64-Setup.exe
-            }
+          if ($exeFile) {
+            Copy-Item -Path $exeFile.FullName -Destination dist-enigma/Enigma-Browser-Windows-x64-Setup.exe
+            ./rcedit.exe dist-enigma/Enigma-Browser-Windows-x64-Setup.exe --set-icon enigma-fork/branding/firefox.ico
+          }
 
 
       - name: Upload Windows Build Artifacts
