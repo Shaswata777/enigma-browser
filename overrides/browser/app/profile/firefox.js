@@ -4113,11 +4113,16 @@ pref("browser.newtabpage.activity-stream.system.showWeather", false);
 pref("browser.newtabpage.activity-stream.newtabWallpapers.enabled", true);
 pref("browser.newtabpage.activity-stream.newtabWallpapers.v2.enabled", true);
 pref("browser.newtabpage.activity-stream.default.sites", "");
+pref("browser.newtabpage.activity-stream.feeds.topsites", false);
+pref("browser.newtabpage.activity-stream.widgets.lists.enabled", false);
+pref("browser.newtabpage.activity-stream.widgets.timer.enabled", false);
+pref("browser.newtabpage.activity-stream.widgets.weather.enabled", false);
 
 // Enable Enigma frosted glass transparency by default
 pref("enigma.transparency.enabled", true);
 
-// === ENIGMA WINDOWS 11 MICA / FROSTED GLASS ===
+// === ENIGMA WINDOWS 11 MICA / ACRYLIC FROSTED GLASS ===
 pref("widget.windows.mica", true);
 pref("widget.windows.mica.popups", 2);
+pref("widget.windows.mica.toplevel-backdrop", 2);
 pref("browser.tabs.allow_transparent_browser", true);
