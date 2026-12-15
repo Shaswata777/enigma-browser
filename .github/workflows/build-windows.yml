@@ -132,7 +132,7 @@ jobs:
             CreateShortcut "`$SMPROGRAMS\Enigma Browser\Uninstall Enigma Browser.lnk" "`$INSTDIR\Uninstall.exe"
             WriteUninstaller "`$INSTDIR\Uninstall.exe"
             WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EnigmaBrowser" "DisplayName" "Enigma Browser"
-            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EnigmaBrowser" "UninstallString" "`"`$INSTDIR\Uninstall.exe`""
+            WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EnigmaBrowser" "UninstallString" "`$INSTDIR\Uninstall.exe"
             WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EnigmaBrowser" "DisplayIcon" "`$INSTDIR\Enigma.exe"
           SectionEnd
 
